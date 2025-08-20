@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akhirudin Downloader</title>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5870685650036665"
+     crossorigin="anonymous"></script>
+
+    <meta name="description" content="Unduh video & audio dari berbagai platform dengan mudah.">
+    <meta name="theme-color" content="#0d6efd"/>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+    <style>
+        :root {
+            --primary-color: #007bff; --secondary-color: #6c757d; --danger-color: #dc3545; --success-color: #28a745; --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15); --border-radius: 12px;
+            /* Light Theme */
+            --background-color-light: #e9ecef; --surface-color-light: rgba(255, 255, 255, 0.7); --text-color-light: #212529; --border-color-light: #ced4da; --gradient-light: linear-gradient(to top, #cfd9df 0%, #e2ebf0 100%);
+            /* Dark Theme */
+            --background-color-dark: #121212; --surface-color-dark: rgba(30, 30, 30, 0.75); --text-color-dark: #e9ecef; --border-color-dark: #495057; --gradient-dark: linear-gradient(to top, #1e2a3a 0%, #2e3a4a 100%);
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--background-color-light); background-image: var(--gradient-light); color: var(--text-color-light); display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; }
+        body.dark-mode { background-color: var(--background-color-dark); background-image: var(--gradient-dark); color: var(--text-color-dark); }
+        .container { width: 100%; max-width: 700px; background: var(--surface-color-light); padding: 2rem; border-radius: var(--border-radius); box-shadow: var(--shadow); text-align: center; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); transform: translateY(20px); opacity: 0; animation: fadeIn 0.5s 0.1s ease forwards; }
+        body.dark-mode .container { background: var(--surface-color-dark); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        h1 { color: var(--primary-color); margin-bottom: 0.5rem; font-size: 2.2rem; }
+        .subtitle { margin-bottom: 2rem; font-size: 1rem; color: var(--secondary-color); }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .url-input { width: 100%; padding: 12px 70px 12px 15px; font-size: 1rem; border: 1px solid var(--border-color-light); border-radius: var(--border-radius); background-color: transparent; color: var(--text-color-light); transition: border-color 0.2s, box-shadow 0.2s; }
+        body.dark-mode .url-input { border-color: var(--border-color-dark); color: var(--text-color-dark); }
+        .url-input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); }
+        .input-btn { position: absolute; background: none; border: none; cursor: pointer; color: var(--secondary-color); padding: 5px; display: flex; }
+        #pasteBtn { right: 40px; } #clearBtn { right: 10px; visibility: hidden; } .input-btn:hover { color: var(--primary-color); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; margin-top: 1rem; }
+        .options-grid label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+        .custom-select { width: 100%; padding: 10px; border-radius: var(--border-radius); border: 1px solid var(--border-color-light); background-color: var(--surface-color-light); color: var(--text-color-light); font-size: 1rem; }
+        body.dark-mode .custom-select { border-color: var(--border-color-dark); background-color: var(--surface-color-dark); color: var(--text-color-dark); }
+        .downloader-form { display: flex; flex-direction: column; gap: 1rem; }
+        .download-btn { background-image: linear-gradient(45deg, #007bff 0%, #0056b3 100%); color: white; padding: 12px 15px; border: none; border-radius: var(--border-radius); font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); }
+        .download-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4); }
+        .download-btn:active:not(:disabled) { transform: scale(0.98); }
+        .download-btn:disabled { background-color: var(--secondary-color); background-image: none; cursor: not-allowed; box-shadow: none; }
+        .loader { display: none; margin: 1.5rem auto; border: 5px solid rgba(0,0,0,0.1); border-top: 5px solid var(--primary-color); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        #status-messages, #results-container { margin-top: 1.5rem; animation: fadeIn 0.5s ease; }
+        .error-message { color: var(--danger-color); background-color: rgba(220, 53, 69, 0.1); padding: 1rem; border: 1px solid var(--danger-color); border-radius: var(--border-radius); }
+        #theme-toggle { position: fixed; top: 20px; right: 20px; background: var(--surface-color-light); border: 1px solid var(--border-color-light); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); transition: transform 0.2s ease; z-index: 10; }
+        body.dark-mode #theme-toggle { background: var(--surface-color-dark); border-color: var(--border-color-dark); }
+        #theme-toggle:hover { transform: scale(1.1); }
+        .icon-sun, .icon-moon { display: none; }
+        body:not(.dark-mode) .icon-moon { display: block; } body.dark-mode .icon-sun { display: block; }
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+        .result-item { border: 1px solid var(--border-color-light); border-radius: var(--border-radius); overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        body.dark-mode .result-item { border-color: var(--border-color-dark); }
+        .result-item img, .result-item video { width: 100%; height: 150px; object-fit: cover; background-color: #eee; }
+        .result-actions { display: flex; gap: 5px; }
+        .download-link, .copy-link-btn { flex-grow: 1; text-decoration: none; padding: 10px; text-align: center; font-weight: bold; color: white; border: none; cursor: pointer; transition: background-color 0.2s; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .download-link { background-color: var(--success-color); border-radius: 0 0 0 8px; } .download-link:hover { background-color: #218838; }
+        .copy-link-btn { background-color: var(--secondary-color); border-radius: 0 0 8px 0; } .copy-link-btn:hover { background-color: #5a6268; }
+        .single-result-wrapper { margin-top: 1rem; border: 1px solid var(--border-color-light); body.dark-mode & { border-color: var(--border-color-dark); } padding: 1rem; border-radius: var(--border-radius); text-align: left; }
+        .single-result-wrapper .filename { margin-bottom: 1rem; word-break: break-all; }
+        .single-result-wrapper .download-link { border-radius: 8px 0 0 8px; } .single-result-wrapper .copy-link-btn { border-radius: 0 8px 8px 0; }
+        .single-result-wrapper .result-actions { font-size: 1.1rem; }
+        .footer-buttons { margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; }
+        .footer-btn { background: none; border: 1px solid var(--secondary-color); color: var(--secondary-color); padding: 10px 15px; border-radius: var(--border-radius); cursor: pointer; transition: all 0.2s ease; }
+        .footer-btn:hover { background: var(--secondary-color); color: white; }
+        #install-app-btn { display: none; border-color: var(--primary-color); color: var(--primary-color); }
+        #install-app-btn:hover { background: var(--primary-color); color: white; }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle" title="Toggle theme"><svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button>
+
+    <div class="container">
+        <h1>Akhirudin Downloader</h1>
+        <p class="subtitle">Unduh video & audio dari berbagai platform dengan mudah.</p>
+        
+        <form id="downloaderForm" class="downloader-form">
+            <div class="input-wrapper">
+                <input type="text" id="urlInput" class="url-input" placeholder="Tempelkan URL media di sini..." required>
+                <button type="button" id="pasteBtn" class="input-btn" title="Paste from clipboard"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button>
+                <button type="button" id="clearBtn" class="input-btn" title="Clear input"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            
+            <div class="options-grid">
+                <div>
+                    <label for="downloadMode">Mode</label>
+                    <select id="downloadMode" class="custom-select">
+                        <option value="auto" selected>Video + Audio</option><option value="audio">Audio Saja</option><option value="mute">Video Tanpa Audio</option>
+                    </select>
+                </div>
+                 <div>
+                    <label for="videoQuality">Kualitas Video</label>
+                    <select id="videoQuality" class="custom-select">
+                        <option value="1080" selected>1080p (Full HD)</option><option value="720">720p (HD)</option><option value="480">480p</option><option value="360">360p</option><option value="max">Tertinggi</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" id="downloadBtn" class="download-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download</span>
+            </button>
+        </form>
+        
+        <div id="loader" class="loader"></div>
+        <div id="status-messages"></div>
+        <div id="results-container"></div>
+        
+        <div id="history-section" style="display: none; margin-top: 2rem; text-align: left;">
+            <h2 style="text-align: center; margin-bottom: 1rem;">Riwayat Unduhan</h2>
+            <div id="history-list"></div>
+            <button id="clear-history-btn" class="download-btn" style="background-image: none; background-color: var(--danger-color); width: 100%; margin-top: 1rem;">Hapus Semua Riwayat</button>
+        </div>
+        
+        <div class="footer-buttons">
+            <button id="install-app-btn" class="footer-btn">Instal Aplikasi</button>
+            <button id="toggle-history-btn" class="footer-btn" style="display: none;">Riwayat</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DEKLARASI ELEMEN DOM ---
+        const urlInput = document.getElementById('urlInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loader = document.getElementById('loader');
+        const statusMessages = document.getElementById('status-messages');
+        const resultsContainer = document.getElementById('results-container');
+        const downloadModeSelect = document.getElementById('downloadMode');
+        const videoQualitySelect = document.getElementById('videoQuality');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const historySection = document.getElementById('history-section');
+        const historyList = document.getElementById('history-list');
+        const toggleHistoryBtn = document.getElementById('toggle-history-btn');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const downloaderForm = document.getElementById('downloaderForm');
+        const installAppBtn = document.getElementById('install-app-btn');
+
+        const API_URL = 'https://dl.siputzx.my.id/';
+        let deferredPrompt; // Variabel untuk menyimpan event instalasi
+        
+        // --- LOGIKA INSTALASI PWA ---
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Mencegah browser menampilkan prompt default
+            e.preventDefault();
+            // Simpan event agar bisa dipicu nanti
+            deferredPrompt = e;
+            // Tampilkan tombol instalasi kustom kita
+            installAppBtn.style.display = 'block';
+        });
+
+        installAppBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                // Sembunyikan tombol setelah diklik
+                installAppBtn.style.display = 'none';
+                // Tampilkan prompt instalasi
+                deferredPrompt.prompt();
+                // Tunggu respons dari pengguna
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                // Kosongkan variabel karena sudah tidak bisa digunakan lagi
+                deferredPrompt = null;
+            }
+        });
+
+        // --- FUNGSI RIWAYAT ---
+        const getHistory = () => JSON.parse(localStorage.getItem('downloadHistory')) || [];
+        const saveHistory = (history) => localStorage.setItem('downloadHistory', JSON.stringify(history));
+        const addToHistory = (item) => { let history = getHistory(); if (!history.some(h => h.sourceUrl === item.sourceUrl)) { history.unshift(item); if (history.length > 20) history.pop(); saveHistory(history); renderHistory(); } };
+        const renderHistory = () => { const history = getHistory(); if (history.length === 0) { historyList.innerHTML = `<p style="text-align: center; color: var(--secondary-color);">Belum ada riwayat.</p>`; historySection.style.display = 'none'; toggleHistoryBtn.style.display = 'none'; return; } toggleHistoryBtn.style.display = 'block'; historyList.innerHTML = history.map(item => `<div class="single-result-wrapper" style="margin-bottom: 1rem;"><p class="filename"><strong>${item.filename}</strong><br><small style="color: var(--secondary-color);">${new Date(item.timestamp).toLocaleString()}</small></p><div class="result-actions"><a href="${item.downloadUrl}" class="download-link" download="${item.filename || ''}" target="_blank">Unduh</a><button class="copy-link-btn" data-url="${item.downloadUrl}">Salin Link</button></div></div>`).join(''); };
+
+        // --- LOGIKA UTAMA DOWNLOAD ---
+        downloaderForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = urlInput.value.trim();
+            if (!url) { showError('URL tidak boleh kosong.'); return; }
+            resetUI();
+            loader.style.display = 'block'; downloadBtn.disabled = true;
+            try {
+                const response = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ url, downloadMode: downloadModeSelect.value, videoQuality: videoQualitySelect.value }) });
+                if (!response.ok) throw new Error(`Status: ${response.status}`);
+                const data = await response.json();
+                if (data.status === 'tunnel' || data.status === 'redirect') { addToHistory({ sourceUrl: url, downloadUrl: data.url, filename: data.filename, timestamp: new Date().getTime() }); }
+                handleApiResponse(data);
+            } catch (error) { console.error('Terjadi kesalahan:', error); showError('Gagal terhubung ke server atau URL tidak valid.'); } finally { loader.style.display = 'none'; downloadBtn.disabled = false; }
+        });
+
+        // --- FUNGSI TAMPILAN ---
+        function resetUI() { statusMessages.innerHTML = ''; resultsContainer.innerHTML = ''; }
+        function showError(message) { resetUI(); statusMessages.innerHTML = `<div class="error-message">${message}</div>`; }
+        function handleApiResponse(data) {
+            switch (data.status) {
+                case 'tunnel': case 'redirect': displaySingleDownload(data.url, data.filename); break;
+                case 'picker': displayPickerResults(data.picker, data.audio, data.audioFilename); break;
+                case 'error': showError(`API Error: ${data.error.code || 'Terjadi kesalahan server.'}`); break;
+                default: showError('Format respons tidak dikenali.');
+            }
+        }
+        function displaySingleDownload(url, filename) { resultsContainer.innerHTML = `<div class="single-result-wrapper"><p class="filename">Nama File: <strong>${filename || 'media'}</strong></p><div class="result-actions"><a href="${url}" class="download-link" download="${filename || ''}" target="_blank">Unduh</a><button class="copy-link-btn" data-url="${url}">Salin Link</button></div></div>`; }
+        function displayPickerResults(items, audioUrl, audioFilename) { let htmlContent = '<div class="results-grid">'; items.forEach(item => { htmlContent += `<div class="result-item">${item.type === 'video' ? `<video src="${item.url}" preload="metadata" controls></video>` : `<img src="${item.thumb || item.url}" alt="Media">`}<div class="result-actions"><a href="${item.url}" class="download-link" download target="_blank">Unduh</a><button class="copy-link-btn" data-url="${item.url}">Salin</button></div></div>`; }); resultsContainer.innerHTML = htmlContent + '</div>'; if (audioUrl) { resultsContainer.innerHTML += `<div class="single-result-wrapper"><p class="filename"><strong>Audio Latar</strong></p><div class="result-actions"><a href="${audioUrl}" class="download-link" download="${audioFilename || 'audio.mp3'}" target="_blank">Unduh Audio</a><button class="copy-link-btn" data-url="${audioUrl}">Salin Link Audio</button></div></div>`; } }
+
+        // --- SEMUA EVENT LISTENERS LAINNYA ---
+        const copyAction = (button, url) => { navigator.clipboard.writeText(url).then(() => { const originalText = button.innerHTML; button.innerHTML = 'Disalin!'; button.disabled = true; setTimeout(() => { button.innerHTML = originalText; button.disabled = false; }, 2000); }).catch(err => { console.error('Gagal menyalin:', err); alert('Gagal menyalin.'); }); };
+        [resultsContainer, historyList].forEach(el => el.addEventListener('click', e => { if (e.target.matches('.copy-link-btn')) copyAction(e.target, e.target.dataset.url); }));
+        pasteBtn.addEventListener('click', async () => { try { urlInput.value = await navigator.clipboard.readText(); urlInput.dispatchEvent(new Event('input')); } catch (err) { alert('Gagal membaca clipboard.'); } });
+        urlInput.addEventListener('input', () => { clearBtn.style.visibility = urlInput.value ? 'visible' : 'hidden'; });
+        clearBtn.addEventListener('click', () => { urlInput.value = ''; clearBtn.style.visibility = 'hidden'; urlInput.focus(); });
+        themeToggle.addEventListener('click', () => { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); });
+        toggleHistoryBtn.addEventListener('click', () => { const isHidden = historySection.style.display === 'none'; historySection.style.display = isHidden ? 'block' : 'none'; toggleHistoryBtn.textContent = isHidden ? 'Sembunyikan Riwayat' : 'Riwayat'; });
+        clearHistoryBtn.addEventListener('click', () => { if (confirm('Yakin ingin menghapus semua riwayat?')) { localStorage.removeItem('downloadHistory'); renderHistory(); } });
+
+        // --- LOGIKA SAAT HALAMAN PERTAMA KALI DIMUAT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Muat Tema & Riwayat
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+            renderHistory();
+            // Daftarkan Service Worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => console.log('Service Worker terdaftar:', registration))
+                    .catch(error => console.log('Pendaftaran Service Worker gagal:', error));
+            }
+            // Tangani data dari Share Target
+            const params = new URLSearchParams(window.location.search);
+            const sharedText = params.get('text');
+            if (sharedText) {
+                urlInput.value = sharedText;
+                urlInput.dispatchEvent(new Event('input'));
+                downloaderForm.requestSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
